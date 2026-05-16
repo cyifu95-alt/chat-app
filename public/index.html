@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>cyf · ChatRoom</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <!-- ===== 登录页 ===== -->
+  <div id="login-page" class="page active">
+    <div class="login-card">
+      <div class="logo-wrapper">
+        <svg class="logo-emblem" viewBox="0 0 160 160" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="g-ring" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#4f46e5"/>
+              <stop offset="50%" stop-color="#7c3aed"/>
+              <stop offset="100%" stop-color="#a78bfa"/>
+            </linearGradient>
+            <linearGradient id="g-c" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#4f46e5" stop-opacity="0.6"/>
+              <stop offset="100%" stop-color="#818cf8" stop-opacity="0.3"/>
+            </linearGradient>
+            <linearGradient id="g-y" x1="0%" y1="100%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#7c3aed" stop-opacity="0.55"/>
+              <stop offset="100%" stop-color="#c084fc" stop-opacity="0.25"/>
+            </linearGradient>
+            <linearGradient id="g-f" x1="100%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#6366f1" stop-opacity="0.5"/>
+              <stop offset="100%" stop-color="#a5b4fc" stop-opacity="0.3"/>
+            </linearGradient>
+            <linearGradient id="g-text" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#4f46e5"/>
+              <stop offset="40%" stop-color="#7c3aed"/>
+              <stop offset="100%" stop-color="#a78bfa"/>
+            </linearGradient>
+          </defs>
+          <!-- 外圈装饰环 -->
+          <circle cx="80" cy="80" r="72" fill="none" stroke="url(#g-ring)" stroke-width="1.2" opacity="0.5"/>
+          <circle cx="80" cy="80" r="64" fill="none" stroke="url(#g-ring)" stroke-width="0.6" opacity="0.25"/>
+          <!-- 三个重叠的艺术圆形 (代表 c, y, f) -->
+          <circle cx="58" cy="62" r="34" fill="url(#g-c)"/>
+          <circle cx="102" cy="62" r="34" fill="url(#g-y)"/>
+          <circle cx="80" cy="98" r="34" fill="url(#g-f)"/>
+          <!-- 装饰点 -->
+          <circle cx="42" cy="120" r="3" fill="#4f46e5" opacity="0.6"/>
+          <circle cx="118" cy="40" r="2.5" fill="#7c3aed" opacity="0.5"/>
+          <circle cx="120" cy="120" r="2" fill="#a78bfa" opacity="0.4"/>
+          <circle cx="38" cy="42" r="1.8" fill="#6366f1" opacity="0.5"/>
+        </svg>
+        <div class="logo-text">cyf</div>
+        <p class="subtitle">ChatRoom · 多人实时聊天</p>
+      </div>
+
+      <div class="avatar-upload" id="avatar-upload">
+        <div class="avatar-preview" id="avatar-preview">
+          <span id="avatar-text">?</span>
+          <img id="avatar-img" src="" alt="" style="display:none">
+        </div>
+        <label class="avatar-btn">上传头像
+          <input type="file" id="avatar-input" accept="image/*" hidden>
+        </label>
+      </div>
+
+      <div class="input-group">
+        <label>你的聊天 ID</label>
+        <input type="text" id="user-id" placeholder="输入你的昵称" maxlength="12" autocomplete="off">
+      </div>
+
+      <div class="action-buttons">
+        <button class="btn btn-primary" id="btn-join-public">进入公共聊天室</button>
+        <button class="btn btn-outline" id="btn-show-create">创建聊天室</button>
+        <button class="btn btn-outline" id="btn-show-join">加入聊天室</button>
+      </div>
+
+      <!-- 创建房间表单 -->
+      <div id="create-room-form" class="room-form hidden">
+        <div class="input-group">
+          <label>房间名称</label>
+          <input type="text" id="create-room-name" placeholder="为聊天室取个名字" maxlength="20">
+        </div>
+        <div class="input-group">
+          <label>设置6位数字密码</label>
+          <input type="password" id="create-room-password" placeholder="6位数字" maxlength="6" pattern="\d{6}">
+        </div>
+        <button class="btn btn-primary full-width" id="btn-create-room">创建并进入</button>
+        <button class="btn btn-text full-width" id="btn-cancel-create">取消</button>
+      </div>
+
+      <!-- 加入房间表单 -->
+      <div id="join-room-form" class="room-form hidden">
+        <div class="input-group">
+          <label>房间 ID</label>
+          <input type="text" id="join-room-id" placeholder="输入8位房间ID">
+        </div>
+        <div class="input-group">
+          <label>房间密码</label>
+          <input type="password" id="join-room-password" placeholder="6位数字密码" maxlength="6">
+        </div>
+        <button class="btn btn-primary full-width" id="btn-join-room">加入房间</button>
+        <button class="btn btn-text full-width" id="btn-cancel-join">取消</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 聊天页 ===== -->
+  <div id="chat-page" class="page">
+    <div class="chat-container">
+      <!-- 侧边栏 -->
+      <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+          <div class="sidebar-logo">
+            <svg class="sidebar-emblem" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="g-side" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#4f46e5"/>
+                  <stop offset="100%" stop-color="#a78bfa"/>
+                </linearGradient>
+              </defs>
+              <circle cx="20" cy="14" r="10" fill="url(#g-side)" opacity="0.5"/>
+              <circle cx="13" cy="26" r="10" fill="url(#g-side)" opacity="0.4"/>
+              <circle cx="27" cy="26" r="10" fill="url(#g-side)" opacity="0.35"/>
+              <circle cx="20" cy="20" r="17" fill="none" stroke="url(#g-side)" stroke-width="0.6" opacity="0.5"/>
+            </svg>
+            <span class="sidebar-brand">cyf</span>
+          </div>
+        </div>
+        <div class="room-info">
+          <div class="room-name" id="current-room-name"></div>
+          <div class="room-id-label">房间ID: <span id="current-room-id"></span></div>
+        </div>
+        <div class="user-list-header">在线用户 (<span id="user-count">0</span>)</div>
+        <ul class="user-list" id="user-list"></ul>
+        <div class="sidebar-footer">
+          <button class="btn btn-outline btn-sm" id="btn-leave">离开房间</button>
+          <button class="btn btn-outline btn-sm" id="btn-copy-room-id" title="复制房间ID">📋 复制房间ID</button>
+        </div>
+      </aside>
+
+      <!-- 聊天主区域 -->
+      <main class="chat-main">
+        <div class="chat-header">
+          <button class="btn-toggle-sidebar" id="btn-toggle-sidebar">☰</button>
+          <span id="chat-room-name"></span>
+        </div>
+        <div class="messages" id="messages"></div>
+        <div class="chat-input-area">
+          <textarea id="message-input" placeholder="输入消息... (Enter发送, Shift+Enter换行)" rows="1" maxlength="2000"></textarea>
+          <button class="btn btn-primary" id="btn-send">发送</button>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- 提示消息 -->
+  <div id="toast" class="toast"></div>
+
+  <!-- 消息右键菜单 -->
+  <div id="context-menu" class="context-menu hidden">
+    <div id="context-withdraw">撤回消息</div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/script.js"></script>
+</body>
+</html>
